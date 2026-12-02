@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — hand-in program for make.fun.
+// ABYSSPULSE ARENA — hand-in program for make.fun.
 // Copies the playable game and its screenshots into the output directory
 // and writes the dossier the judges read, using make.fun's own library
 // (vendor/makefun-game.ts) so the bytes match the gate's rebuild exactly.
@@ -19,4 +19,4 @@ const dossier = buildDossier(outDir, {
 });
 writeFileSync(`${outDir}/dossier.json`, dossier);
 
-console.log(`VOIDPULSE ARENA handed in: game + screenshots + dossier (${dossier.length} bytes) -> ${outDir}`);
+console.log(`ABYSSPULSE ARENA handed in: game + screenshots + dossier (${dossier.length} bytes) -> ${outDir}`);

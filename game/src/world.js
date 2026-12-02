@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — the simulation: player, waves, combat, combo scoring,
+// ABYSSPULSE ARENA — the simulation: player, waves, combat, combo scoring,
 // pickups, bombs and the boss. Rendering lives in render.js; this file only
 // moves numbers, so the game logic can be read top to bottom in one pass.
 window.VP = window.VP || {};
@@ -48,8 +48,8 @@ VP.World = {
     this.spawnTimer = 0.4;
     this.bannerText = 'WAVE ' + w;
     this.bannerSub = w % C.waves.bossEvery === 0
-      ? 'WARNING — DREADNOVA CORE INBOUND'
-      : ['HUNTERS INBOUND', 'SIGNATURES MULTIPLYING', 'HOLD THE ARENA', 'THEY REMEMBER YOU'][w % 4];
+      ? 'WARNING — THE LEVIATHAN WAKES'
+      : ['ANGLERS INBOUND', 'THE SCHOOL MULTIPLIES', 'HOLD THE REEF', 'THE DEEP REMEMBERS YOU'][w % 4];
     this.bannerTimer = 2.0;
     if (w % C.waves.bossEvery === 0) VP.Audio.bossAlarm();
   },
@@ -57,7 +57,7 @@ VP.World = {
   spawnPointsLeft() { return this.spawnQueue + this.enemies.length; },
 
   spawnEnemy() {
-    // Spawn at one of six glowing gates on the arena rim, never on the player.
+    // Spawn at one of six hydrothermal vents on the arena rim, never on the player.
     const gates = [
       { x: ARENA.x + 90, y: ARENA.y + 6 }, { x: C.width / 2, y: ARENA.y + 6 },
       { x: ARENA.x + ARENA.w - 90, y: ARENA.y + 6 },
@@ -71,8 +71,8 @@ VP.World = {
     if (w % C.waves.bossEvery === 0 && !this.boss && this.spawnQueue <= 2) {
       e = VP.Entities.boss(g.x === C.width / 2 ? g.x : C.width / 2, ARENA.y + 110, w);
       this.boss = e;
-      this.bannerText = 'DREADNOVA CORE';
-      this.bannerSub = 'BREAK THE CORE — DODGE THE RINGS';
+      this.bannerText = 'LEVIATHAN CORE';
+      this.bannerSub = 'BREAK THE EYE — DODGE THE RINGS';
       this.bannerTimer = 2.2;
     } else if (roll < 0.34) e = VP.Entities.chaser(g.x, g.y, w);
     else if (roll < 0.56) e = VP.Entities.weaver(g.x, g.y, w);
@@ -107,7 +107,7 @@ VP.World = {
     this.burst(e.x, e.y, color, e.kind === 'boss' ? 90 : 16, e.kind === 'boss' ? 380 : 240, 0.6, 3.4);
     this.shake = Math.min(14, this.shake + (e.kind === 'boss' ? 14 : 3));
     VP.Audio.explode(e.kind === 'boss' || e.kind === 'splitter');
-    // Kills spill score crystals — scoop them before they fade.
+    // Kills spill glow pearls — scoop them before they fade.
     const gems = e.kind === 'boss' ? 14 : (e.kind === 'splitter' || e.kind === 'shooter' ? 3 : 2);
     for (let i = 0; i < gems; i++) this.crystals.push(VP.Entities.crystal(e.x, e.y));
     if (e.kind === 'splitter') {

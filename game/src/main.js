@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — boot and main loop. Wires input, world and renderer
+// ABYSSPULSE ARENA — boot and main loop. Wires input, world and renderer
 // together, handles title / pause / restart flow, and the ?shot=N mode the
 // maker uses to take the entry's screenshots.
 window.VP = window.VP || {};

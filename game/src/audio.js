@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — synthesized sound. No audio files: every effect and the
+// ABYSSPULSE ARENA — synthesized sound. No audio files: every effect and the
 // music loop are built from oscillators, so the game plays offline anywhere.
 window.VP = window.VP || {};
 

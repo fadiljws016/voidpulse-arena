@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — tuning, palette and arena geometry.
+// ABYSSPULSE ARENA — tuning, palette and arena geometry.
 // Every balance number lives here so the rest of the game stays readable.
 window.VP = window.VP || {};
 
@@ -24,10 +24,10 @@ VP.CONFIG = {
     grazeScore: 25,
   },
   waves: {
-    baseBudget: 14,          // wave n fields baseBudget + n*6 spawn points
-    budgetPerWave: 6,
-    spawnInterval: 0.85,
-    bossEvery: 4,            // waves 4, 8, 12... end in a Dreadnova Core
+    baseBudget: 16,          // wave n fields baseBudget + n*7 spawn points
+    budgetPerWave: 7,
+    spawnInterval: 0.72,
+    bossEvery: 4,            // waves 4, 8, 12... end in the Leviathan
     intermissionSeconds: 2.4,
   },
   scoring: {
@@ -37,32 +37,32 @@ VP.CONFIG = {
   },
 };
 
-// Neon-on-void palette. Each enemy family owns one colour so a crowded
-// screen still reads at a glance: magenta hunts you, cyan weaves, amber
-// splits, red shoots, green orbits.
+// Bioluminescent palette. Each creature family owns one colour so a
+// crowded screen still reads at a glance: magenta anglers hunt you, cyan
+// jellies drift, amber puffers split, red vipers spit, green urchins orbit.
 VP.COLORS = {
-  void: '#070714',
-  panel: '#0d0d24',
-  panelEdge: '#2a2a5e',
-  grid: 'rgba(64,72,180,0.20)',
-  text: '#f2f4ff',
-  dim: '#9aa3d7',
+  void: '#02121d',
+  panel: '#06222f',
+  panelEdge: '#175d75',
+  grid: 'rgba(64,180,200,0.16)',
+  text: '#eafcff',
+  dim: '#8fb8c7',
   score: '#ffffff',
-  player: '#39e6ff',
-  playerCore: '#e8fdff',
+  player: '#46d8ff',
+  playerCore: '#fff3c4',
   flame: '#ffb340',
   chaser: '#ff3d8a',
   weaver: '#2ee6c8',
-  orbiter: '#7dff4a',
+  orbiter: '#8dff57',
   splitter: '#ffb340',
   shard: '#ffd76a',
-  shooter: '#ff4747',
-  boss: '#c44dff',
-  bossCore: '#ff3d5e',
+  shooter: '#ff5347',
+  boss: '#b45cff',
+  bossCore: '#ff5e7a',
   bullet: '#aef7ff',
-  enemyBullet: '#ff7a59',
-  crystal: '#ffe94a',
-  shield: '#4da6ff',
+  enemyBullet: '#ffb059',
+  crystal: '#8affd1',
+  shield: '#6fc3ff',
   danger: '#ff4757',
 };
 

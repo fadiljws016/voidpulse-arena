@@ -1,5 +1,5 @@
-// VOIDPULSE ARENA — entity factories and behaviours.
-// Five enemy families plus the Dreadnova Core boss. Each family has one job,
+// ABYSSPULSE ARENA — entity factories and behaviours.
+// Five creature families plus the Leviathan boss. Each family has one job,
 // one colour and one movement language, so a screen holding forty of them
 // still reads instantly: magenta chases, cyan weaves, green orbits, amber
 // splits into shards, red keeps its distance and shoots.

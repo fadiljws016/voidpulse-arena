@@ -1,4 +1,4 @@
-// VOIDPULSE ARENA — keyboard and mouse input.
+// ABYSSPULSE ARENA — keyboard and mouse input.
 // Move with WASD / arrow keys, aim with the mouse, hold mouse or SPACE to
 // fire. ENTER starts, P pauses, B drops a bomb, R restarts after game over.
 window.VP = window.VP || {};
