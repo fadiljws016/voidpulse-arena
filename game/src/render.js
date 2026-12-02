@@ -49,19 +49,21 @@ VP.Render = {
     ctx.save();
     if (W.shake > 0.3) ctx.translate((Math.random() - 0.5) * W.shake, (Math.random() - 0.5) * W.shake);
     this.background(ctx, time);
-    if (W.state !== 'title') this.arena(ctx, time);
+    if (W.state === 'title') { this.titleScenery(ctx, time); this.ventTowers(ctx, time); }
+    else this.arena(ctx, time);
     for (const g of W.crystals) this.crystal(ctx, g, time);
     for (const pk of W.pickups) this.pickup(ctx, pk, time);
     for (const e of W.enemies) this.enemy(ctx, e, time);
     for (const b of W.enemyBullets) this.enemyBullet(ctx, b, time);
     if (W.player && W.player.alive) this.player(ctx, W.player, time);
-    else if (W.state === 'title') this.titlePlayer(ctx, time);
+    else if (W.state === 'title') this.titlePlayer(ctx, W, time);
     for (const b of W.bullets) this.bullet(ctx, b);
     for (const pt of W.particles) this.particle(ctx, pt);
     for (const t of W.texts) this.floatText(ctx, t);
     ctx.restore();
 
     if (W.state === 'playing' || W.state === 'waveclear' || W.state === 'shot') this.hud(ctx, W, time);
+    if (W.state === 'playing' || W.state === 'waveclear' || W.state === 'shot') this.radar(ctx, W);
     if (W.boss && W.state !== 'title' && W.state !== 'gameover') this.bossBar(ctx, W.boss);
     if (W.bannerTimer > 0 && (W.state === 'playing')) this.banner(ctx, W);
     if (W.state === 'title') this.title(ctx, W, time);
@@ -153,6 +155,14 @@ VP.Render = {
     ctx.lineWidth = 1;
     for (let x = RA.x + 48; x < RA.x + RA.w; x += 48) { ctx.beginPath(); ctx.moveTo(x, RA.y); ctx.lineTo(x, RA.y + RA.h); ctx.stroke(); }
     for (let y = RA.y + 48; y < RA.y + RA.h; y += 48) { ctx.beginPath(); ctx.moveTo(RA.x, y); ctx.lineTo(RA.x + RA.w, y); ctx.stroke(); }
+    // Caustic light pools drifting on the arena floor.
+    for (const [cx2, cy2, cr2] of [[300, 240, 120], [880, 480, 150], [620, 180, 90]]) {
+      const cg = ctx.createRadialGradient(cx2, cy2, 4, cx2, cy2, cr2);
+      cg.addColorStop(0, 'rgba(120,220,255,0.055)');
+      cg.addColorStop(1, 'rgba(120,220,255,0)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(cx2 - cr2, cy2 - cr2, cr2 * 2, cr2 * 2);
+    }
     // Sonar sweep rings at the centre.
     ctx.strokeStyle = 'rgba(70,200,220,0.30)';
     ctx.lineWidth = 2;
@@ -258,6 +268,15 @@ VP.Render = {
     ctx.ellipse(0, 0, 21, 11.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
+    if (p.tint) {
+      ctx.fillStyle = p.tint;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath(); ctx.ellipse(0, 0, 21, 11.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-14, 4.5); ctx.lineTo(14, 4.5); ctx.stroke();
     // Sail tower on top.
     ctx.fillStyle = '#1d5f74';
     rr(ctx, -5, -16, 11, 7, 3);
@@ -298,9 +317,88 @@ VP.Render = {
     }
   },
 
-  titlePlayer(ctx, time) {
+  titleScenery(ctx, time) {
+    // The reef dressed edge to edge: seabed, kelp, coral, vents, rock piles —
+    // scenery only, no combat, so the menu never floats over empty water.
+    ctx.fillStyle = 'rgba(1,12,20,0.92)';
+    ctx.beginPath();
+    ctx.moveTo(0, RC.height);
+    for (let x = 0; x <= RC.width; x += 44) {
+      ctx.lineTo(x, RC.height - 62 - Math.sin(x * 0.019) * 12 - Math.sin(x * 0.005 + 2) * 9);
+    }
+    ctx.lineTo(RC.width, RC.height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(12,84,58,0.9)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    for (const kx of [54, 96, 150, 300, 470, 830, 985, 1130, 1184, 1232]) {
+      const kh = 74 + (kx % 5) * 13;
+      ctx.beginPath();
+      ctx.moveTo(kx, RC.height - 52);
+      ctx.quadraticCurveTo(kx + Math.sin(time * 0.9 + kx) * 8, RC.height - 52 - kh * 0.6, kx + Math.sin(time * 0.7 + kx * 2) * 13, RC.height - 52 - kh);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(110,50,68,0.85)';
+    for (const [cx, cy, cr] of [[210, 756, 15], [244, 766, 10], [640, 770, 12], [676, 776, 8], [1058, 758, 14], [1090, 768, 9], [420, 776, 9], [872, 778, 10]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(2,16,26,0.95)';
+    for (const [rx, ry, rr] of [[26, 300, 34], [18, 356, 26], [1256, 330, 36], [1264, 392, 25], [30, 520, 22], [1252, 545, 24]]) {
+      ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
+    }
+    // Cave rocks hanging into the top corners, framing the masthead.
+    ctx.fillStyle = 'rgba(2,16,26,0.95)';
+    for (const [rx, ry, rr] of [[-8, -14, 52], [52, -22, 40], [118, -30, 30], [1288, -14, 54], [1226, -24, 40], [1160, -30, 30]]) {
+      ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
+    }
+    // A denser plankton sparkle field than gameplay gets.
+    for (let i = 0; i < 46; i++) {
+      const px = (i * 173.3) % RC.width, py = (i * 97.7) % RC.height;
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 0.8 + i * 1.3));
+      ctx.fillStyle = 'rgba(170,235,255,' + (0.5 * tw).toFixed(3) + ')';
+      ctx.fillRect(px, py, 2.2, 2.2);
+    }
+    // Hydrothermal vents at both bottom corners, bubble columns rising.
+    for (const vx of [168, 1112]) {
+      ctx.fillStyle = 'rgba(3,20,30,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(vx - 30, RC.height - 48);
+      ctx.lineTo(vx - 8, RC.height - 108);
+      ctx.lineTo(vx + 10, RC.height - 108);
+      ctx.lineTo(vx + 32, RC.height - 48);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,120,60,0.5)';
+      ctx.beginPath(); ctx.arc(vx + 1, RC.height - 106, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(200,240,255,0.45)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 7; i++) {
+        const by = RC.height - 116 - ((time * 26 + i * 57) % 330);
+        ctx.beginPath(); ctx.arc(vx + Math.sin(time * 1.4 + i * 1.7) * 7, by, 2 + (i % 3), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  },
+
+  ventTowers(ctx, time) {
+    for (const vx of [118, 1162]) {
+      ctx.fillStyle = 'rgba(3,20,30,0.95)';
+      for (const [ox, oy, rr] of [[-26, 0, 30], [20, -6, 36], [-4, -38, 26], [14, -66, 19]]) {
+        ctx.beginPath(); ctx.arc(vx + ox, 706 + oy, rr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,120,60,0.55)';
+      ctx.beginPath(); ctx.arc(vx + 14, 632, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(200,240,255,0.5)';
+      ctx.lineWidth = 1.3;
+      for (let i = 0; i < 10; i++) {
+        const by = 620 - ((time * 30 + i * 41) % 300);
+        ctx.beginPath(); ctx.arc(vx + 12 + Math.sin(time * 1.3 + i * 1.9) * 8, by, 2 + (i % 3), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  },
+
+  titlePlayer(ctx, W, time) {
     // The hero sub, scaled up and backlit so it holds the menu's centre.
-    const hx = RC.width / 2, hy = 452 + Math.sin(time * 1.6) * 8;
+    const hx = RC.width / 2, hy = 420 + Math.sin(time * 1.6) * 8;
     const glow = ctx.createRadialGradient(hx, hy, 8, hx, hy, 130);
     glow.addColorStop(0, 'rgba(120,225,255,0.48)');
     glow.addColorStop(1, 'rgba(120,225,255,0)');
@@ -308,15 +406,30 @@ VP.Render = {
     ctx.fillRect(hx - 130, hy - 130, 260, 260);
     ctx.save();
     ctx.translate(hx, hy);
-    ctx.scale(1.9, 1.9);
+    ctx.rotate(-0.55);
+    const beam = ctx.createLinearGradient(0, 0, 400, 0);
+    beam.addColorStop(0, 'rgba(255,240,180,0.27)');
+    beam.addColorStop(1, 'rgba(255,240,180,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(400, -76); ctx.lineTo(400, 76); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.scale(2.6, 2.6);
     ctx.translate(-hx, -hy);
-    this.player(ctx, { x: hx, y: hy, angle: -0.55 + Math.sin(time * 0.8) * 0.1, thrust: 1, invuln: 0, shield: 0 }, time);
+    this.player(ctx, { x: hx, y: hy, angle: -0.55 + Math.sin(time * 0.8) * 0.1, thrust: 1, invuln: 0, shield: 0, tint: W.ships[W.menuShip].tint }, time);
     ctx.restore();
   },
 
   enemy(ctx, e, time) {
     const color = COL[e.kind] || '#fff';
     ctx.save();
+    const gg = ctx.createRadialGradient(e.x, e.y, 2, e.x, e.y, e.r * 2.3);
+    gg.addColorStop(0, color + '2e');
+    gg.addColorStop(1, color + '00');
+    ctx.fillStyle = gg;
+    ctx.fillRect(e.x - e.r * 2.3, e.y - e.r * 2.3, e.r * 4.6, e.r * 4.6);
     ctx.translate(e.x, e.y);
     ctx.shadowColor = color;
     ctx.shadowBlur = 15;
@@ -696,12 +809,27 @@ VP.Render = {
     }
     const wNames = ['', 'PULSE CANNON', 'TWIN PULSE', 'TRI PULSE', 'QUAD PULSE', 'PENTA PULSE'];
     label(ctx, wNames[p ? p.weapon : 1] || 'PULSE CANNON', cx - 190, by2 + 15, F.hudTiny, COL.dim, 'left');
+    ctx.save();
+    ctx.strokeStyle = '#7db8ff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(cx - 46, by - 12); ctx.lineTo(cx - 38, by - 15); ctx.lineTo(cx - 30, by - 12);
+    ctx.lineTo(cx - 30, by - 4); ctx.quadraticCurveTo(cx - 38, by + 1, cx - 46, by - 4);
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
     label(ctx, 'SHIELD ' + (p ? p.shield : 0), cx - 30, by, F.hudSmall, p && p.shield > 0 ? '#7db8ff' : COL.dim, 'left');
+    ctx.save();
+    ctx.fillStyle = '#ffd76a';
+    ctx.beginPath(); ctx.arc(cx + 78, by - 6, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx + 78, by - 11); ctx.quadraticCurveTo(cx + 82, by - 16, cx + 86, by - 14); ctx.stroke();
+    ctx.restore();
     label(ctx, 'CHARGES ' + (p ? p.bombs : 0) + '  [B]', cx + 92, by, F.hudSmall, COL.text, 'left');
     if (p && p.rapidTimer > 0) label(ctx, 'RAPID ' + p.rapidTimer.toFixed(0) + 's', cx + 92, by2, F.hudSmall, '#ffe94a', 'left');
     label(ctx, 'DEPTH', 888, by, F.hudTiny, COL.dim, 'left');
     label(ctx, (60 + W.wave * 15) + ' M', 952, by - 1, F.hudMid, COL.text, 'left');
-    if (W.boss) label(ctx, 'LEVIATHAN ACTIVE', 888, by2, F.hudSmall, '#ff6b81', 'left');
+    if (W.boss) label(ctx, 'LEVIATHAN!', 888, by2, F.hudSmall, '#ff6b81', 'left');
     else {
       const toBoss = (4 - (W.wave % 4)) % 4;
       label(ctx, toBoss === 0 ? 'BOSS THIS WAVE' : 'BOSS IN ' + toBoss + (toBoss === 1 ? ' WAVE' : ' WAVES'), 888, by2, F.hudSmall, COL.text, 'left');
@@ -709,24 +837,63 @@ VP.Render = {
     // Wave progress, right.
     label(ctx, 'WAVE PROGRESS', RC.width - 28, by, F.hudTiny, COL.dim, 'right');
     ctx.fillStyle = '#123240';
-    rr(ctx, RC.width - 248, by2 - 8, 220, 13, 6); ctx.fill();
-    const total = VP.CONFIG.waves.baseBudget + W.wave * VP.CONFIG.waves.budgetPerWave;
+    rr(ctx, RC.width - 228, by2 - 8, 200, 13, 6); ctx.fill();
+    const total = W.waveBudget || (VP.CONFIG.waves.baseBudget + W.wave * VP.CONFIG.waves.budgetPerWave);
     const done = W.wave === 0 ? 0 : Math.max(0, Math.min(1, 1 - W.spawnPointsLeft() / total));
     if (done > 0) {
       ctx.fillStyle = '#7dffb0';
-      rr(ctx, RC.width - 248, by2 - 8, Math.max(8, 220 * done), 13, 6); ctx.fill();
+      rr(ctx, RC.width - 228, by2 - 8, Math.max(8, 200 * done), 13, 6); ctx.fill();
     }
     label(ctx, Math.round(done * 100) + '% CLEARED', RC.width - 28, by2 + 15, F.hudTiny, COL.dim, 'right');
+    // Instrument-panel dividers between the stat groups.
+    ctx.strokeStyle = 'rgba(70,216,255,0.16)';
+    ctx.lineWidth = 1;
+    for (const dx of [238, 472, 826, 1014]) {
+      ctx.beginPath(); ctx.moveTo(dx, 10); ctx.lineTo(dx, RC.hudTopHeight - 10); ctx.stroke();
+    }
+    for (const dx of [254, 444, 842, 1022]) {
+      ctx.beginPath(); ctx.moveTo(dx, RC.hudBottomY + 10); ctx.lineTo(dx, RC.height - 10); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(70,216,255,0.20)';
+    for (let tx = 24; tx < RC.width; tx += 48) ctx.fillRect(tx, RC.hudTopHeight - 8, 10, 2);
+  },
+
+  radar(ctx, W) {
+    const w = 122, h = 104, x = RA.x + RA.w - w - 12, y = RA.y + 12;
+    ctx.save();
+    ctx.fillStyle = 'rgba(3,18,28,0.62)';
+    rr(ctx, x, y, w, h, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,216,255,0.35)';
+    ctx.lineWidth = 1;
+    rr(ctx, x, y, w, h, 8); ctx.stroke();
+    label(ctx, 'SONAR', x + 8, y + 14, F.hudTiny, COL.dim, 'left');
+    const sx = w / RA.w, sy = h / RA.h;
+    for (const e of W.enemies) {
+      ctx.fillStyle = COL[e.kind] || '#fff';
+      ctx.beginPath();
+      ctx.arc(x + (e.x - RA.x) * sx, y + (e.y - RA.y) * sy, e.kind === 'boss' ? 4.5 : 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (W.player && W.player.alive) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x + (W.player.x - RA.x) * sx, y + (W.player.y - RA.y) * sy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   },
 
   bossBar(ctx, boss) {
     const w = 560, x = RC.width / 2 - w / 2, y = RC.hudTopHeight + 12;
+    ctx.fillStyle = 'rgba(2,10,18,0.55)';
+    ctx.fillRect(RC.width / 2 - 96, y - 7, 192, 21);
     label(ctx, 'LEVIATHAN CORE', RC.width / 2, y + 8, F.hudSmall, '#ff9df5', 'center');
     ctx.fillStyle = '#2b0f3d';
     rr(ctx, x, y + 20, w, 15, 7); ctx.fill();
     const frac = Math.max(0, boss.hp / boss.maxHp);
     ctx.fillStyle = frac > 0.35 ? COL.boss : COL.danger;
     if (frac > 0.01) { rr(ctx, x, y + 20, Math.max(10, w * frac), 15, 7); ctx.fill(); }
+    label(ctx, Math.ceil(frac * 100) + '%', x + w + 14, y + 32, F.hudSmall, '#ff9df5', 'left');
   },
 
   banner(ctx, W) {
@@ -765,15 +932,23 @@ VP.Render = {
     ctx.lineWidth = 2;
     for (const r of [58, 92, 126]) {
       ctx.beginPath();
-      ctx.arc(RC.width / 2, 452, r, time * 0.12, time * 0.12 + Math.PI * 1.5);
+      ctx.arc(RC.width / 2, 420, r, time * 0.12, time * 0.12 + Math.PI * 1.5);
       ctx.stroke();
     }
     ctx.restore();
-    label(ctx, 'HI-SCORE  ' + pad(W.hiScore, 6), RC.width / 2, 592, F.hudMid, '#ffe94a', 'center');
+    label(ctx, 'HI-SCORE  ' + pad(W.hiScore, 6), RC.width / 2, 336, F.hudSmall, '#ffe94a', 'center');
+    const ship = W.ships[W.menuShip], weap = W.weapons[W.menuWeapon], diff = W.diffs[W.menuDiff];
+    const row = (name, value, y, color) => {
+      label(ctx, name, 548, y, F.hudSmall, COL.dim, 'right');
+      label(ctx, '<  ' + value + '  >', RC.width / 2 + 36, y + 2, F.hudMid, color, 'center');
+    };
+    row('SHIP', ship.name, 574, ship.tint || '#ffffff');
+    label(ctx, 'SPEED ' + '▮'.repeat(ship.spd) + '▯'.repeat(5 - ship.spd) + '    LIVES ' + ship.lives + '    SHIELD ' + ship.shield, RC.width / 2, 602, F.hudTiny, COL.dim, 'center');
+    row('WEAPON', weap.name, 634, '#8ae6ff');
+    row('DIFFICULTY', diff.name, 668, diff.name === 'ABYSS' ? '#ff6b81' : '#ffffff');
     const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
-    if (blink) label(ctx, 'DIVE IN', RC.width / 2, 644, F.hudMid, '#7dffb0', 'center');
-    label(ctx, 'MOVE  WASD / ARROWS        AIM  MOUSE', RC.width / 2, 692, F.hudSmall, COL.text, 'center');
-    label(ctx, 'FIRE  HOLD CLICK / SPACE        CHARGE  B        PAUSE  P', RC.width / 2, 720, F.hudSmall, COL.text, 'center');
+    if (blink) label(ctx, 'DIVE IN', RC.width / 2, 706, F.hudMid, '#7dffb0', 'center');
+    label(ctx, 'ARROWS / 1-2-3 CHOOSE — ENTER DIVE IN — WASD MOVE — MOUSE AIM — SPACE FIRE — B CHARGE — P PAUSE', RC.width / 2, 748, F.hudTiny, COL.dim, 'center');
   },
 
   enemyAt(ctx, e, time, x, y, scale) {

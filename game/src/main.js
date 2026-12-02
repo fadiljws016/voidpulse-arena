@@ -24,9 +24,24 @@ window.VP = window.VP || {};
     const time = now / 1000;
 
     if (VP.Input.consume('KeyP') && (W.state === 'playing' || W.state === 'waveclear')) paused = !paused;
-    if (W.state === 'title' && (VP.Input.consume('Enter') || VP.Input.mouse.clicked)) {
-      VP.Audio.ensure();
-      W.startGame();
+    if (W.state === 'title') {
+      if (VP.Input.consume('ArrowLeft')) W.menuShip = (W.menuShip + W.ships.length - 1) % W.ships.length;
+      if (VP.Input.consume('ArrowRight')) W.menuShip = (W.menuShip + 1) % W.ships.length;
+      if (VP.Input.consume('ArrowUp')) W.menuWeapon = (W.menuWeapon + W.weapons.length - 1) % W.weapons.length;
+      if (VP.Input.consume('ArrowDown')) W.menuWeapon = (W.menuWeapon + 1) % W.weapons.length;
+      if (VP.Input.consume('Digit1')) W.menuShip = (W.menuShip + 1) % W.ships.length;
+      if (VP.Input.consume('Digit2')) W.menuWeapon = (W.menuWeapon + 1) % W.weapons.length;
+      if (VP.Input.consume('Digit3')) W.menuDiff = (W.menuDiff + 1) % W.diffs.length;
+      let start = VP.Input.consume('Enter');
+      if (VP.Input.mouse.clicked) {
+        const y = VP.Input.mouse.y;
+        if (y >= 556 && y < 592) W.menuShip = (W.menuShip + 1) % W.ships.length;
+        else if (y >= 618 && y < 650) W.menuWeapon = (W.menuWeapon + 1) % W.weapons.length;
+        else if (y >= 652 && y < 684) W.menuDiff = (W.menuDiff + 1) % W.diffs.length;
+        else if (y >= 690 && y < 720) start = true;
+        VP.Input.mouse.clicked = false;
+      }
+      if (start) { VP.Audio.ensure(); W.startGame(); }
     } else if (W.state === 'gameover' && (VP.Input.consume('KeyR') || VP.Input.consume('Enter') || VP.Input.mouse.clicked)) {
       VP.Audio.ensure();
       W.startGame();

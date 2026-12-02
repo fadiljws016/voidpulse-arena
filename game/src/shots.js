@@ -78,17 +78,18 @@ VP.Shots = {
       W.combo = 0; W.multiplier = 1; W.comboTimer = 0;
       W.spawnQueue = 0; W.kills = 0;
       W.player.alive = false; // the renderer's hovering hero sub takes over
-      gems(8);
+      W.menuShip = 1; W.menuWeapon = 0; W.menuDiff = 1;
+      gems(20);
     }
 
     if (n === 2) {
       // Wave 7 at full boil — every family on screen at once, wall to wall.
       W.score = 24850; W.hiScore = 41200; W.lives = 2; W.wave = 7;
       W.combo = 23; W.multiplier = 4; W.comboTimer = 1.9;
-      W.spawnQueue = 12; W.kills = 131; W.pearls = 86; W.grazes = 17; W.timePlayed = 204; W.maxCombo = 41; W.shotsFired = 486; W.shotsHit = 351;
+      W.spawnQueue = 12; W.waveBudget = 74; W.kills = 131; W.pearls = 86; W.grazes = 17; W.timePlayed = 204; W.maxCombo = 41; W.shotsFired = 486; W.shotsHit = 351;
       Object.assign(W.player, { x: 618, y: 512, angle: -0.9, weapon: 4, shield: 1, bombs: 1, thrust: 1 });
-      scatter('chaser', 11, 7); scatter('weaver', 10, 7); scatter('orbiter', 8, 7);
-      scatter('splitter', 7, 7); scatter('shooter', 6, 7);
+      scatter('chaser', 13, 7); scatter('weaver', 12, 7); scatter('orbiter', 10, 7);
+      scatter('splitter', 8, 7); scatter('shooter', 7, 7);
       // Minnows bursting out of a puffer, mid-frame.
       for (const [mx, my] of [[742, 330], [782, 362], [706, 366], [760, 300]]) {
         const e = VP.Entities.shard(mx, my, 0, 0);
@@ -101,7 +102,7 @@ VP.Shots = {
         W.enemyBullets.push(VP.Entities.enemyBullet(e.x, e.y + 30 + i * 12, -60 + rnd() * 120, 190));
       }
       W.pickups.push(VP.Entities.pickup(185, 545, 'rapid'));
-      gems(18); sparks(34);
+      gems(22); sparks(40);
       scorePop(838, 268, '+800  x4', '#ffe94a', 21);
       scorePop(392, 386, '+600  x4', '#ffe94a', 21);
       scorePop(618, 452, 'GRAZE +100', '#8ae6ff', 16);
@@ -111,14 +112,14 @@ VP.Shots = {
       // Wave 8 boss fight: the Leviathan at 62% health, ring bursts in flight.
       W.score = 27180; W.hiScore = 41200; W.lives = 1; W.wave = 8;
       W.combo = 31; W.multiplier = 5; W.comboTimer = 2.4;
-      W.spawnQueue = 4; W.kills = 176; W.pearls = 112; W.grazes = 23; W.timePlayed = 267; W.maxCombo = 58; W.shotsFired = 655; W.shotsHit = 489;
+      W.spawnQueue = 4; W.waveBudget = 92; W.kills = 176; W.pearls = 112; W.grazes = 23; W.timePlayed = 267; W.maxCombo = 58; W.shotsFired = 655; W.shotsHit = 489;
       Object.assign(W.player, { x: 664, y: 548, angle: -1.35, weapon: 5, shield: 1, bombs: 1, rapidTimer: 6, thrust: 1 });
       const boss = VP.Entities.boss(640, 238, 8);
       boss.hp = Math.floor(boss.maxHp * 0.62);
       W.boss = boss;
       W.enemies.push(boss);
-      scatter('chaser', 6, 8, 310, 420); scatter('orbiter', 5, 8, 200, 380);
-      scatter('weaver', 5, 8, 260, 420); scatter('splitter', 3, 8, 240, 380);
+      scatter('chaser', 8, 8, 310, 420); scatter('orbiter', 7, 8, 200, 380);
+      scatter('weaver', 6, 8, 260, 420); scatter('splitter', 4, 8, 240, 380);
       // The boss's radial ring, frozen mid-expansion, plus aimed bolts.
       for (let i = 0; i < 22; i++) {
         const a = (i / 22) * Math.PI * 2 + 0.2;

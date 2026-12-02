@@ -20,6 +20,18 @@ VP.World = {
   spawnQueue: 0, spawnTimer: 0, intermission: 0, shake: 0, slowmo: 0,
   bannerText: '', bannerSub: '', bannerTimer: 0,
   boss: null, shotMode: 0, shotTick: 0,
+  menuShip: 1, menuWeapon: 0, menuDiff: 1, shipSpeedMul: 1, weaponStyle: 0, diffScoreMul: 1, waveBudget: 0,
+  ships: [
+    { name: 'SCOUT', speedMul: 1.18, lives: 2, shield: 0, tint: '#7dffb0', spd: 5 },
+    { name: 'BATHY', speedMul: 1.0, lives: 3, shield: 0, tint: null, spd: 3 },
+    { name: 'DREADNOUGHT', speedMul: 0.86, lives: 3, shield: 1, tint: '#ffb35c', spd: 2 },
+  ],
+  weapons: [{ name: 'PULSE' }, { name: 'TWIN' }, { name: 'SPREAD' }],
+  diffs: [
+    { name: 'CALM', budgetMul: 0.8, scoreMul: 1 },
+    { name: 'NORMAL', budgetMul: 1, scoreMul: 1 },
+    { name: 'ABYSS', budgetMul: 1.25, scoreMul: 1.5 },
+  ],
 
   newPlayer() {
     return {
@@ -36,6 +48,13 @@ VP.World = {
     this.enemies = []; this.bullets = []; this.enemyBullets = [];
     this.crystals = []; this.pickups = []; this.particles = []; this.texts = [];
     this.player = this.newPlayer();
+    const ship = this.ships[this.menuShip];
+    this.lives = ship.lives;
+    this.shipSpeedMul = ship.speedMul;
+    this.weaponStyle = this.menuWeapon;
+    this.diffScoreMul = this.diffs[this.menuDiff].scoreMul;
+    this.player.shield = ship.shield;
+    this.player.tint = ship.tint;
     this.boss = null;
     this.state = 'playing';
     this.nextWave();
@@ -44,7 +63,8 @@ VP.World = {
   nextWave() {
     this.wave++;
     const w = this.wave;
-    this.spawnQueue = C.waves.baseBudget + w * C.waves.budgetPerWave;
+    this.spawnQueue = Math.round((C.waves.baseBudget + w * C.waves.budgetPerWave) * this.diffs[this.menuDiff].budgetMul);
+    this.waveBudget = this.spawnQueue;
     this.spawnTimer = 0.4;
     this.bannerText = 'WAVE ' + w;
     this.bannerSub = w % C.waves.bossEvery === 0
@@ -90,7 +110,7 @@ VP.World = {
   addText(x, y, text, color, size) { this.texts.push(VP.Entities.floatText(x, y, text, color, size)); },
 
   addScore(base, x, y, label) {
-    const gained = base * this.multiplier;
+    const gained = Math.round(base * this.multiplier * this.diffScoreMul);
     this.score += gained;
     if (this.score > this.hiScore) this.hiScore = this.score;
     if (label) this.addText(x, y, '+' + gained + (this.multiplier > 1 ? '  x' + this.multiplier : ''), '#ffe94a', 19);
@@ -240,15 +260,18 @@ VP.World = {
       if (p.alive) {
         const mv = VP.Input.moveVector();
         p.thrust = (mv.x !== 0 || mv.y !== 0) ? 1 : 0;
-        p.x = clamp(p.x + mv.x * C.player.speed * dt, ARENA.x + p.r, ARENA.x + ARENA.w - p.r);
-        p.y = clamp(p.y + mv.y * C.player.speed * dt, ARENA.y + p.r, ARENA.y + ARENA.h - p.r);
+        p.x = clamp(p.x + mv.x * C.player.speed * this.shipSpeedMul * dt, ARENA.x + p.r, ARENA.x + ARENA.w - p.r);
+        p.y = clamp(p.y + mv.y * C.player.speed * this.shipSpeedMul * dt, ARENA.y + p.r, ARENA.y + ARENA.h - p.r);
         p.angle = Math.atan2(VP.Input.mouse.y - p.y, VP.Input.mouse.x - p.x);
         if (p.invuln > 0) p.invuln -= dt;
         if (p.rapidTimer > 0) p.rapidTimer -= dt;
         p.fireTimer -= dt;
         if (VP.Input.firing() && p.fireTimer <= 0) {
-          p.fireTimer = C.player.fireInterval * (p.rapidTimer > 0 ? 0.45 : 1);
-          const spreadAngles = { 1: [0], 2: [-0.07, 0.07], 3: [-0.13, 0, 0.13], 4: [-0.19, -0.06, 0.06, 0.19], 5: [-0.25, -0.12, 0, 0.12, 0.25] }[p.weapon];
+          const styleRate = this.weaponStyle === 1 ? 0.85 : this.weaponStyle === 2 ? 0.92 : 1;
+          p.fireTimer = C.player.fireInterval * (p.rapidTimer > 0 ? 0.45 : 1) * styleRate;
+          let spreadAngles = { 1: [0], 2: [-0.07, 0.07], 3: [-0.13, 0, 0.13], 4: [-0.19, -0.06, 0.06, 0.19], 5: [-0.25, -0.12, 0, 0.12, 0.25] }[p.weapon];
+          if (this.weaponStyle === 1) spreadAngles = spreadAngles.flatMap((o) => [o - 0.045, o + 0.045]);
+          else if (this.weaponStyle === 2) spreadAngles = p.weapon === 1 ? [-0.17, 0, 0.17] : spreadAngles.map((o) => o * 1.85);
           for (const off of spreadAngles) {
             const a = p.angle + off;
             this.bullets.push(VP.Entities.bullet(p.x + Math.cos(a) * 20, p.y + Math.sin(a) * 20, Math.cos(a) * 760, Math.sin(a) * 760));
@@ -302,7 +325,7 @@ VP.World = {
       else if (!b.grazed && d2 < C.combo.grazeDistance * C.combo.grazeDistance) {
         b.grazed = true;
         this.grazes++;
-        this.score += C.combo.grazeScore * this.multiplier;
+        this.score += Math.round(C.combo.grazeScore * this.multiplier * this.diffScoreMul);
         this.addText(p.x, p.y - 26, 'GRAZE +' + (C.combo.grazeScore * this.multiplier), '#8ae6ff', 15);
       }
     }
@@ -321,7 +344,7 @@ VP.World = {
       if (p.alive && d2 < (p.r + 12) * (p.r + 12)) {
         g.alive = false;
         this.pearls++;
-        this.score += VP.CONFIG.scoring.crystal * this.multiplier;
+        this.score += Math.round(VP.CONFIG.scoring.crystal * this.multiplier * this.diffScoreMul);
         VP.Audio.crystal();
       }
     }
