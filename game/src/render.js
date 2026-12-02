@@ -64,6 +64,7 @@ VP.Render = {
 
     if (W.state === 'playing' || W.state === 'waveclear' || W.state === 'shot') this.hud(ctx, W, time);
     if (W.state === 'playing' || W.state === 'waveclear' || W.state === 'shot') this.radar(ctx, W);
+    if (W.shotMode) this.callouts(ctx, W);
     if (W.boss && W.state !== 'title' && W.state !== 'gameover') this.bossBar(ctx, W.boss);
     if (W.bannerTimer > 0 && (W.state === 'playing')) this.banner(ctx, W);
     if (W.state === 'title') this.title(ctx, W, time);
@@ -163,12 +164,34 @@ VP.Render = {
       ctx.fillStyle = cg;
       ctx.fillRect(cx2 - cr2, cy2 - cr2, cr2 * 2, cr2 * 2);
     }
+    // Layered zone rings + radial sectors + dot field: the floor is a chart,
+    // not a void.
+    const ccx = RC.width / 2, ccy = RA.y + RA.h / 2;
+    ctx.fillStyle = 'rgba(46,230,200,0.045)';
+    ctx.beginPath(); ctx.arc(ccx, ccy, 318, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,110,180,0.032)';
+    ctx.beginPath(); ctx.arc(ccx, ccy, 218, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,90,0.038)';
+    ctx.beginPath(); ctx.arc(ccx, ccy, 128, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,200,220,0.10)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(ccx + Math.cos(a) * 60, ccy + Math.sin(a) * 60);
+      ctx.lineTo(ccx + Math.cos(a) * 330, ccy + Math.sin(a) * 330);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(160,230,255,0.10)';
+    for (let dx = 24; dx < RA.w; dx += 48) for (let dy = 24; dy < RA.h; dy += 48) {
+      ctx.fillRect(RA.x + dx, RA.y + dy, 2, 2);
+    }
     // Sonar sweep rings at the centre.
     ctx.strokeStyle = 'rgba(70,200,220,0.30)';
     ctx.lineWidth = 2;
-    for (const r of [64, 108, 152]) {
+    for (const r of [64, 108, 152, 218, 318]) {
       ctx.beginPath();
-      ctx.arc(RC.width / 2, RA.y + RA.h / 2, r, time * 0.12, time * 0.12 + Math.PI * 1.5);
+      ctx.arc(ccx, ccy, r, time * 0.12, time * 0.12 + Math.PI * 1.5);
       ctx.stroke();
     }
     // Seabed silhouette along the bottom, kelp at the edges, coral heads.
@@ -332,7 +355,7 @@ VP.Render = {
     ctx.strokeStyle = 'rgba(12,84,58,0.9)';
     ctx.lineWidth = 6;
     ctx.lineCap = 'round';
-    for (const kx of [54, 96, 150, 300, 470, 830, 985, 1130, 1184, 1232]) {
+    for (const kx of [36, 62, 96, 128, 168, 214, 262, 318, 392, 470, 556, 742, 828, 904, 982, 1052, 1108, 1152, 1188, 1218, 1244]) {
       const kh = 74 + (kx % 5) * 13;
       ctx.beginPath();
       ctx.moveTo(kx, RC.height - 52);
@@ -340,7 +363,7 @@ VP.Render = {
       ctx.stroke();
     }
     ctx.fillStyle = 'rgba(110,50,68,0.85)';
-    for (const [cx, cy, cr] of [[210, 756, 15], [244, 766, 10], [640, 770, 12], [676, 776, 8], [1058, 758, 14], [1090, 768, 9], [420, 776, 9], [872, 778, 10]]) {
+    for (const [cx, cy, cr] of [[210, 756, 15], [244, 766, 10], [640, 770, 12], [676, 776, 8], [1058, 758, 14], [1090, 768, 9], [420, 776, 9], [872, 778, 10], [96, 772, 11], [330, 782, 8], [540, 784, 9], [768, 780, 11], [962, 784, 8], [1184, 774, 12]]) {
       ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = 'rgba(2,16,26,0.95)';
@@ -353,7 +376,7 @@ VP.Render = {
       ctx.beginPath(); ctx.arc(rx, ry, rr, 0, Math.PI * 2); ctx.fill();
     }
     // A denser plankton sparkle field than gameplay gets.
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 110; i++) {
       const px = (i * 173.3) % RC.width, py = (i * 97.7) % RC.height;
       const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 0.8 + i * 1.3));
       ctx.fillStyle = 'rgba(170,235,255,' + (0.5 * tw).toFixed(3) + ')';
@@ -883,6 +906,31 @@ VP.Render = {
     ctx.restore();
   },
 
+  callouts(ctx, W) {
+    // Name-and-value tags on the first creature of each kind — the frame
+    // explains itself, like a naturalist's plate.
+    const names = { chaser: 'ANGLER', weaver: 'JELLY', orbiter: 'URCHIN', splitter: 'PUFFER', shooter: 'VIPER', shard: 'MINNOW', boss: 'LEVIATHAN' };
+    const seen = {};
+    for (const e of W.enemies) {
+      if (seen[e.kind] || !names[e.kind]) continue;
+      seen[e.kind] = true;
+      const tx = e.x, ty = e.y - e.r - 30;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200,240,255,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(e.x, e.y - e.r - 4); ctx.lineTo(tx, ty + 12); ctx.stroke();
+      const text = names[e.kind] + ' · ' + (e.score || 0);
+      ctx.font = F.hudTiny;
+      const tw = ctx.measureText(text).width + 14;
+      ctx.fillStyle = 'rgba(3,18,28,0.78)';
+      rr(ctx, tx - tw / 2, ty - 11, tw, 21, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,216,255,0.4)';
+      rr(ctx, tx - tw / 2, ty - 11, tw, 21, 5); ctx.stroke();
+      label(ctx, text, tx, ty + 1, F.hudTiny, '#cfeeff', 'center');
+      ctx.restore();
+    }
+  },
+
   bossBar(ctx, boss) {
     const w = 560, x = RC.width / 2 - w / 2, y = RC.hudTopHeight + 12;
     ctx.fillStyle = 'rgba(2,10,18,0.55)';
@@ -1009,6 +1057,38 @@ VP.Render = {
       const by = 640 - ((time * 22 + i * 17) % 52);
       ctx.beginPath(); ctx.arc(1044 + Math.sin(time * 2 + i * 2) * 4, by, 2 + i, 0, Math.PI * 2); ctx.stroke();
     }
+    // Rank seal, earned by the final score.
+    const rank = W.score >= 40000 ? 'S' : W.score >= 30000 ? 'A' : W.score >= 20000 ? 'B' : W.score >= 10000 ? 'C' : 'D';
+    ctx.save();
+    ctx.strokeStyle = '#ffd76a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(1064, 246, 44, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(1064, 246, 37, 0, Math.PI * 2); ctx.stroke();
+    label(ctx, 'RANK', 1064, 228, F.hudTiny, '#ffd76a', 'center');
+    label(ctx, rank, 1064, 258, F.hudBig, '#ffd76a', 'center');
+    ctx.restore();
+    // Score progression — the run as a rising line.
+    const hist = W.scoreHistory && W.scoreHistory.length > 1 ? W.scoreHistory : [0, W.score];
+    const gx = 340, gy = 622, gw = 600, gh = 44;
+    label(ctx, 'SCORE PROGRESSION', gx, gy - 12, F.hudTiny, COL.dim, 'left');
+    ctx.save();
+    ctx.strokeStyle = 'rgba(70,216,255,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+    const hmax = Math.max(1, hist[hist.length - 1]);
+    ctx.strokeStyle = '#46d8ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    hist.forEach((v, i) => {
+      const px = gx + (i / (hist.length - 1)) * gw, py = gy + gh - (v / hmax) * gh;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+    ctx.fillStyle = '#ffe94a';
+    const lx = gx + gw, ly = gy + gh - (hist[hist.length - 1] / hmax) * gh;
+    ctx.beginPath(); ctx.arc(lx, ly, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
     if (blink) label(ctx, 'PRESS R OR CLICK — INSERT COIN TO DIVE AGAIN', RC.width / 2, 692, F.hudMid, '#7dffb0', 'center');
   },

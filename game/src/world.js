@@ -15,7 +15,7 @@ VP.World = {
   enemies: [], bullets: [], enemyBullets: [], crystals: [], pickups: [],
   particles: [], texts: [],
   player: null,
-  combo: 0, comboTimer: 0, multiplier: 1, maxCombo: 0,
+  combo: 0, comboTimer: 0, multiplier: 1, maxCombo: 0, scoreHistory: [], histTimer: 0,
   shotsFired: 0, shotsHit: 0, kills: 0, timePlayed: 0, pearls: 0, grazes: 0,
   spawnQueue: 0, spawnTimer: 0, intermission: 0, shake: 0, slowmo: 0,
   bannerText: '', bannerSub: '', bannerTimer: 0,
@@ -43,7 +43,7 @@ VP.World = {
 
   startGame() {
     this.score = 0; this.lives = C.player.startLives; this.wave = 0;
-    this.combo = 0; this.comboTimer = 0; this.multiplier = 1; this.maxCombo = 0;
+    this.combo = 0; this.comboTimer = 0; this.multiplier = 1; this.maxCombo = 0; this.scoreHistory = [0]; this.histTimer = 0;
     this.shotsFired = 0; this.shotsHit = 0; this.kills = 0; this.timePlayed = 0; this.pearls = 0; this.grazes = 0;
     this.enemies = []; this.bullets = []; this.enemyBullets = [];
     this.crystals = []; this.pickups = []; this.particles = []; this.texts = [];
@@ -220,6 +220,8 @@ VP.World = {
     if (this.state === 'shot') { this.shotTick += dt; this.updateParticles(dt); return; }
     if (this.state !== 'playing' && this.state !== 'waveclear') { this.updateParticles(dt); return; }
     this.timePlayed += dt;
+    this.histTimer += dt;
+    if (this.histTimer >= 2) { this.histTimer = 0; this.scoreHistory.push(this.score); if (this.scoreHistory.length > 40) this.scoreHistory.shift(); }
     if (this.score > this.hiScore) this.hiScore = this.score;
     const p = this.player;
     if (this.bannerTimer > 0) this.bannerTimer -= dt;

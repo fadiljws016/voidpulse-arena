@@ -79,17 +79,17 @@ VP.Shots = {
       W.spawnQueue = 0; W.kills = 0;
       W.player.alive = false; // the renderer's hovering hero sub takes over
       W.menuShip = 1; W.menuWeapon = 0; W.menuDiff = 1;
-      gems(20);
+      gems(30);
     }
 
     if (n === 2) {
       // Wave 7 at full boil — every family on screen at once, wall to wall.
       W.score = 24850; W.hiScore = 41200; W.lives = 2; W.wave = 7;
       W.combo = 23; W.multiplier = 4; W.comboTimer = 1.9;
-      W.spawnQueue = 12; W.waveBudget = 74; W.kills = 131; W.pearls = 86; W.grazes = 17; W.timePlayed = 204; W.maxCombo = 41; W.shotsFired = 486; W.shotsHit = 351;
+      W.spawnQueue = 12; W.waveBudget = 118; W.kills = 131; W.pearls = 86; W.grazes = 17; W.timePlayed = 204; W.maxCombo = 41; W.shotsFired = 486; W.shotsHit = 351;
       Object.assign(W.player, { x: 618, y: 512, angle: -0.9, weapon: 4, shield: 1, bombs: 1, thrust: 1 });
-      scatter('chaser', 13, 7); scatter('weaver', 12, 7); scatter('orbiter', 10, 7);
-      scatter('splitter', 8, 7); scatter('shooter', 7, 7);
+      scatter('chaser', 20, 7); scatter('weaver', 18, 7); scatter('orbiter', 15, 7);
+      scatter('splitter', 12, 7); scatter('shooter', 10, 7);
       // Minnows bursting out of a puffer, mid-frame.
       for (const [mx, my] of [[742, 330], [782, 362], [706, 366], [760, 300]]) {
         const e = VP.Entities.shard(mx, my, 0, 0);
@@ -102,8 +102,10 @@ VP.Shots = {
         W.enemyBullets.push(VP.Entities.enemyBullet(e.x, e.y + 30 + i * 12, -60 + rnd() * 120, 190));
       }
       W.pickups.push(VP.Entities.pickup(185, 545, 'rapid'));
-      gems(22); sparks(40);
+      gems(34); sparks(70);
       scorePop(838, 268, '+800  x4', '#ffe94a', 21);
+      scorePop(640, 196, 'FEEDING FRENZY!', '#ff9df5', 24);
+      scorePop(238, 300, 'PEARL RUSH!', '#8affd1', 19);
       scorePop(392, 386, '+600  x4', '#ffe94a', 21);
       scorePop(618, 452, 'GRAZE +100', '#8ae6ff', 16);
     }
@@ -118,8 +120,8 @@ VP.Shots = {
       boss.hp = Math.floor(boss.maxHp * 0.62);
       W.boss = boss;
       W.enemies.push(boss);
-      scatter('chaser', 8, 8, 310, 420); scatter('orbiter', 7, 8, 200, 380);
-      scatter('weaver', 6, 8, 260, 420); scatter('splitter', 4, 8, 240, 380);
+      scatter('chaser', 12, 8, 310, 420); scatter('orbiter', 10, 8, 200, 380);
+      scatter('weaver', 9, 8, 260, 420); scatter('splitter', 6, 8, 240, 380);
       // The boss's radial ring, frozen mid-expansion, plus aimed bolts.
       for (let i = 0; i < 22; i++) {
         const a = (i / 22) * Math.PI * 2 + 0.2;
@@ -127,7 +129,7 @@ VP.Shots = {
       }
       for (let i = 0; i < 6; i++) W.enemyBullets.push(VP.Entities.enemyBullet(600 + i * 22, 330 + i * 26, -30, 215));
       fireLines(664, 548, -1.35, [-0.25, -0.12, 0, 0.12, 0.25], 6);
-      gems(12); sparks(26);
+      gems(20); sparks(44);
       scorePop(928, 452, 'EYE ARMOUR CRACKED', '#ff9df5', 20);
       scorePop(664, 488, '+1250  x5', '#ffe94a', 21);
     }
@@ -138,10 +140,11 @@ VP.Shots = {
       W.score = 41200; W.hiScore = 41200; W.lives = -1; W.wave = 10;
       W.combo = 0; W.multiplier = 1; W.kills = 268; W.maxCombo = 52;
       W.shotsFired = 748; W.shotsHit = 537; W.timePlayed = 432;
+      W.scoreHistory = [0, 1200, 3400, 6900, 11800, 17400, 23100, 29600, 35200, 41200];
       W.player.weapon = 4;
       W.player.alive = false;
-      scatter('chaser', 7, 9); scatter('weaver', 6, 9); scatter('splitter', 4, 9); scatter('orbiter', 5, 9); scatter('shooter', 3, 9);
-      gems(12); sparks(24);
+      scatter('chaser', 10, 9); scatter('weaver', 9, 9); scatter('splitter', 6, 9); scatter('orbiter', 7, 9); scatter('shooter', 5, 9);
+      gems(18); sparks(36);
     }
   },
 };
