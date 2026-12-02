@@ -16,7 +16,7 @@ VP.World = {
   particles: [], texts: [],
   player: null,
   combo: 0, comboTimer: 0, multiplier: 1, maxCombo: 0,
-  shotsFired: 0, shotsHit: 0, kills: 0, timePlayed: 0,
+  shotsFired: 0, shotsHit: 0, kills: 0, timePlayed: 0, pearls: 0, grazes: 0,
   spawnQueue: 0, spawnTimer: 0, intermission: 0, shake: 0, slowmo: 0,
   bannerText: '', bannerSub: '', bannerTimer: 0,
   boss: null, shotMode: 0, shotTick: 0,
@@ -32,7 +32,7 @@ VP.World = {
   startGame() {
     this.score = 0; this.lives = C.player.startLives; this.wave = 0;
     this.combo = 0; this.comboTimer = 0; this.multiplier = 1; this.maxCombo = 0;
-    this.shotsFired = 0; this.shotsHit = 0; this.kills = 0; this.timePlayed = 0;
+    this.shotsFired = 0; this.shotsHit = 0; this.kills = 0; this.timePlayed = 0; this.pearls = 0; this.grazes = 0;
     this.enemies = []; this.bullets = []; this.enemyBullets = [];
     this.crystals = []; this.pickups = []; this.particles = []; this.texts = [];
     this.player = this.newPlayer();
@@ -301,6 +301,7 @@ VP.World = {
       if (d2 < (p.r + b.r) * (p.r + b.r)) { b.alive = false; this.hurtPlayer(); }
       else if (!b.grazed && d2 < C.combo.grazeDistance * C.combo.grazeDistance) {
         b.grazed = true;
+        this.grazes++;
         this.score += C.combo.grazeScore * this.multiplier;
         this.addText(p.x, p.y - 26, 'GRAZE +' + (C.combo.grazeScore * this.multiplier), '#8ae6ff', 15);
       }
@@ -319,6 +320,7 @@ VP.World = {
       g.x += g.vx * dt; g.y += g.vy * dt;
       if (p.alive && d2 < (p.r + 12) * (p.r + 12)) {
         g.alive = false;
+        this.pearls++;
         this.score += VP.CONFIG.scoring.crystal * this.multiplier;
         VP.Audio.crystal();
       }

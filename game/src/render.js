@@ -49,7 +49,7 @@ VP.Render = {
     ctx.save();
     if (W.shake > 0.3) ctx.translate((Math.random() - 0.5) * W.shake, (Math.random() - 0.5) * W.shake);
     this.background(ctx, time);
-    this.arena(ctx, time);
+    if (W.state !== 'title') this.arena(ctx, time);
     for (const g of W.crystals) this.crystal(ctx, g, time);
     for (const pk of W.pickups) this.pickup(ctx, pk, time);
     for (const e of W.enemies) this.enemy(ctx, e, time);
@@ -101,7 +101,7 @@ VP.Render = {
     }
     // Distant silhouettes: a manta ray gliding over, a fish school passing.
     ctx.save();
-    ctx.fillStyle = 'rgba(1,10,18,0.35)';
+    ctx.fillStyle = 'rgba(1,10,18,0.12)';
     for (const off of [0, 0.55]) {
       const mx = ((time * 13 + off * 1900) % (RC.width + 460)) - 230;
       const my = 150 + off * 130 + Math.sin(time * 0.5 + off * 7) * 12;
@@ -299,7 +299,19 @@ VP.Render = {
   },
 
   titlePlayer(ctx, time) {
-    this.player(ctx, { x: RC.width / 2, y: 512 + Math.sin(time * 1.6) * 8, angle: -Math.PI / 2 + Math.sin(time * 0.8) * 0.16, thrust: 1, invuln: 0, shield: 1 }, time);
+    // The hero sub, scaled up and backlit so it holds the menu's centre.
+    const hx = RC.width / 2, hy = 452 + Math.sin(time * 1.6) * 8;
+    const glow = ctx.createRadialGradient(hx, hy, 8, hx, hy, 130);
+    glow.addColorStop(0, 'rgba(120,225,255,0.48)');
+    glow.addColorStop(1, 'rgba(120,225,255,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(hx - 130, hy - 130, 260, 260);
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.scale(1.9, 1.9);
+    ctx.translate(-hx, -hy);
+    this.player(ctx, { x: hx, y: hy, angle: -0.55 + Math.sin(time * 0.8) * 0.1, thrust: 1, invuln: 0, shield: 0 }, time);
+    ctx.restore();
   },
 
   enemy(ctx, e, time) {
@@ -633,6 +645,18 @@ VP.Render = {
     ctx.shadowBlur = 16;
     label(ctx, pad(W.score, 6), RC.width / 2, 58, F.score, COL.score, 'center');
     ctx.restore();
+    // Kills + accuracy, and run time — the gaps in the top panel earn their keep.
+    const acc = W.shotsFired > 0 ? Math.round((W.shotsHit / W.shotsFired) * 100) : 100;
+    label(ctx, 'KILLS', 268, 26, F.scoreLabel, COL.dim, 'left');
+    label(ctx, String(W.kills), 268, 58, F.hudMid, COL.text, 'left');
+    label(ctx, 'ACCURACY ' + acc + '%', 268, 82, F.hudTiny, COL.dim, 'left');
+    const mm = String(Math.floor(W.timePlayed / 60)).padStart(2, '0'), ss = String(Math.floor(W.timePlayed % 60)).padStart(2, '0');
+    label(ctx, 'TIME', 392, 26, F.scoreLabel, COL.dim, 'left');
+    label(ctx, mm + ':' + ss, 392, 58, F.hudMid, COL.text, 'left');
+    label(ctx, 'ELAPSED', 392, 82, F.hudTiny, COL.dim, 'left');
+    label(ctx, 'BEST CHAIN', 948, 26, F.scoreLabel, COL.dim, 'center');
+    label(ctx, String(W.maxCombo), 948, 58, F.hudMid, '#ffe94a', 'center');
+    label(ctx, 'THIS RUN', 948, 82, F.hudTiny, COL.dim, 'center');
     // Wave, top-right, plus creatures remaining.
     label(ctx, 'WAVE', RC.width - 28, 26, F.scoreLabel, COL.dim, 'right');
     label(ctx, pad(W.wave, 2), RC.width - 28, 58, F.hudBig, '#ff9df5', 'right');
@@ -659,6 +683,10 @@ VP.Render = {
       rr(ctx, 28, by2 - 8, Math.max(8, 220 * frac), 13, 6); ctx.fill();
     }
     label(ctx, 'MULTIPLIER METER', 28, by2 + 15, F.hudTiny, COL.dim, 'left');
+    label(ctx, 'PEARLS', 266, by, F.hudTiny, COL.dim, 'left');
+    label(ctx, String(W.pearls), 330, by - 1, F.hudMid, '#8affd1', 'left');
+    label(ctx, 'GRAZES', 266, by2, F.hudTiny, COL.dim, 'left');
+    label(ctx, String(W.grazes), 330, by2 - 1, F.hudMid, '#8ae6ff', 'left');
     // Weapon / shield / charges, centre.
     const cx = RC.width / 2;
     label(ctx, 'WEAPON LV ' + (p ? p.weapon : 1), cx - 190, by, F.hudSmall, COL.text, 'left');
@@ -666,9 +694,18 @@ VP.Render = {
       ctx.fillStyle = p && i < p.weapon ? '#46d8ff' : '#123240';
       rr(ctx, cx - 190 + i * 26, by2 - 10, 20, 15, 4); ctx.fill();
     }
+    const wNames = ['', 'PULSE CANNON', 'TWIN PULSE', 'TRI PULSE', 'QUAD PULSE', 'PENTA PULSE'];
+    label(ctx, wNames[p ? p.weapon : 1] || 'PULSE CANNON', cx - 190, by2 + 15, F.hudTiny, COL.dim, 'left');
     label(ctx, 'SHIELD ' + (p ? p.shield : 0), cx - 30, by, F.hudSmall, p && p.shield > 0 ? '#7db8ff' : COL.dim, 'left');
     label(ctx, 'CHARGES ' + (p ? p.bombs : 0) + '  [B]', cx + 92, by, F.hudSmall, COL.text, 'left');
     if (p && p.rapidTimer > 0) label(ctx, 'RAPID ' + p.rapidTimer.toFixed(0) + 's', cx + 92, by2, F.hudSmall, '#ffe94a', 'left');
+    label(ctx, 'DEPTH', 888, by, F.hudTiny, COL.dim, 'left');
+    label(ctx, (60 + W.wave * 15) + ' M', 952, by - 1, F.hudMid, COL.text, 'left');
+    if (W.boss) label(ctx, 'LEVIATHAN ACTIVE', 888, by2, F.hudSmall, '#ff6b81', 'left');
+    else {
+      const toBoss = (4 - (W.wave % 4)) % 4;
+      label(ctx, toBoss === 0 ? 'BOSS THIS WAVE' : 'BOSS IN ' + toBoss + (toBoss === 1 ? ' WAVE' : ' WAVES'), 888, by2, F.hudSmall, COL.text, 'left');
+    }
     // Wave progress, right.
     label(ctx, 'WAVE PROGRESS', RC.width - 28, by, F.hudTiny, COL.dim, 'right');
     ctx.fillStyle = '#123240';
@@ -710,31 +747,33 @@ VP.Render = {
 
   // ---------------- Screens ----------------
   title(ctx, W, time) {
-    ctx.fillStyle = 'rgba(2,16,24,0.44)';
+    // A menu screen: calm water, the masthead, the hero sub on its sonar
+    // ring, then the menu itself — dive in, hi-score, controls.
+    ctx.fillStyle = 'rgba(2,13,21,0.42)';
     ctx.fillRect(0, 0, RC.width, RC.height);
     ctx.save();
     ctx.shadowColor = '#46d8ff';
     ctx.shadowBlur = 30;
-    label(ctx, 'ABYSSPULSE', RC.width / 2, 196, F.title, '#eafcff', 'center');
+    label(ctx, 'ABYSSPULSE', RC.width / 2, 148, F.title, '#eafcff', 'center');
     ctx.shadowColor = '#2ee6c8';
-    label(ctx, 'ARENA', RC.width / 2, 282, F.title, '#c8fff2', 'center');
+    label(ctx, 'ARENA', RC.width / 2, 234, F.title, '#c8fff2', 'center');
     ctx.restore();
-    label(ctx, 'ONE SUB. SIXTY FATHOMS DOWN. EVERY KILL FEEDS THE CHAIN.', RC.width / 2, 348, F.hudMid, '#ffe94a', 'center');
-    label(ctx, 'Chain kills to raise the x9 multiplier - scoop pearls - graze venom for bonus - the Leviathan wakes every 4th wave', RC.width / 2, 408, F.hudSmall, COL.dim, 'center');
-    // Enemy legend — the whole bestiary on the title screen.
-    const legend = [
-      ['chaser', 'ANGLER 100'], ['weaver', 'JELLY 150'], ['orbiter', 'URCHIN 175'],
-      ['splitter', 'PUFFER 200'], ['shooter', 'VIPER 250'], ['boss', 'LEVIATHAN 5000'],
-    ];
-    legend.forEach(([kind, text], i) => {
-      const x = 270 + i * 148, y = 596;
-      const fake = { kind, x, y, r: kind === 'splitter' ? 15 : 16, angle: time * 0.4, t: time * 2, flash: 0, hp: 9, maxHp: 9 };
-      this.enemyAt(ctx, fake, time, x, y, kind === 'boss' ? 0.4 : 1);
-      label(ctx, text, x, y + 48, F.hudTiny, COL.text, 'center');
-    });
-    label(ctx, 'MOVE  WASD / ARROWS      AIM  MOUSE      FIRE  HOLD CLICK / SPACE      CHARGE  B      PAUSE  P', RC.width / 2, 706, F.hudSmall, COL.text, 'center');
-    const blink = Math.floor(time * 1.6) % 2 === 0;
-    if (blink) label(ctx, 'PRESS ENTER OR CLICK TO DIVE IN', RC.width / 2, 742, F.hudMid, '#7dffb0', 'center');
+    label(ctx, 'ONE SUB. SIXTY FATHOMS DOWN. EVERY KILL FEEDS THE CHAIN.', RC.width / 2, 298, F.hudMid, '#ffe94a', 'center');
+    // Sonar rings pooled under the hero sub.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(70,200,220,0.20)';
+    ctx.lineWidth = 2;
+    for (const r of [58, 92, 126]) {
+      ctx.beginPath();
+      ctx.arc(RC.width / 2, 452, r, time * 0.12, time * 0.12 + Math.PI * 1.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+    label(ctx, 'HI-SCORE  ' + pad(W.hiScore, 6), RC.width / 2, 592, F.hudMid, '#ffe94a', 'center');
+    const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
+    if (blink) label(ctx, 'DIVE IN', RC.width / 2, 644, F.hudMid, '#7dffb0', 'center');
+    label(ctx, 'MOVE  WASD / ARROWS        AIM  MOUSE', RC.width / 2, 692, F.hudSmall, COL.text, 'center');
+    label(ctx, 'FIRE  HOLD CLICK / SPACE        CHARGE  B        PAUSE  P', RC.width / 2, 720, F.hudSmall, COL.text, 'center');
   },
 
   enemyAt(ctx, e, time, x, y, scale) {
@@ -748,7 +787,7 @@ VP.Render = {
   },
 
   gameOver(ctx, W, time) {
-    ctx.fillStyle = 'rgba(4,10,18,0.74)';
+    ctx.fillStyle = 'rgba(4,10,18,0.64)';
     ctx.fillRect(0, 0, RC.width, RC.height);
     ctx.save();
     ctx.shadowColor = '#ff4757';
@@ -763,6 +802,8 @@ VP.Render = {
     label(ctx, pad(W.score, 6), RC.width / 2, 356, F.score, '#ffffff', 'center');
     ctx.restore();
     if (W.score >= W.hiScore && W.score > 0) label(ctx, 'NEW HIGH SCORE!', RC.width / 2, 398, F.hudMid, '#ffe94a', 'center');
+    const runTitle = W.score >= 30000 ? 'TERROR OF THE DEEP' : W.score >= 20000 ? 'APEX PREDATOR' : W.score >= 10000 ? 'REEF HUNTER' : W.score >= 5000 ? 'DEEP DIVER' : 'PLANKTON';
+    label(ctx, 'RUN TITLE — ' + runTitle, RC.width / 2, 434, F.hudSmall, '#8affd1', 'center');
     // Stats grid — proof of depth at a glance.
     const acc = W.shotsFired > 0 ? Math.round((W.shotsHit / W.shotsFired) * 100) : 0;
     const stats = [
@@ -780,7 +821,20 @@ VP.Render = {
       label(ctx, k, x, y - 10, F.hudTiny, COL.dim, 'center');
       label(ctx, v, x, y + 15, F.hudMid, '#ffffff', 'center');
     });
-    const blink = Math.floor(time * 1.6) % 2 === 0;
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.translate(1052, 668);
+    ctx.rotate(0.42);
+    ctx.translate(-1052, -668);
+    this.player(ctx, { x: 1052, y: 668, angle: 0, thrust: 0, invuln: 0, shield: 0 }, time);
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(200,240,255,0.5)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 3; i++) {
+      const by = 640 - ((time * 22 + i * 17) % 52);
+      ctx.beginPath(); ctx.arc(1044 + Math.sin(time * 2 + i * 2) * 4, by, 2 + i, 0, Math.PI * 2); ctx.stroke();
+    }
+    const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
     if (blink) label(ctx, 'PRESS R OR CLICK — INSERT COIN TO DIVE AGAIN', RC.width / 2, 692, F.hudMid, '#7dffb0', 'center');
   },
 };

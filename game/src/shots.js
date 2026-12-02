@@ -71,22 +71,21 @@ VP.Shots = {
     };
 
     if (n === 1) {
-      // Title screen over a living reef — the bestiary drifts behind the glass.
+      // Title = a menu, not a battlefield: calm reef, the hero sub hovering
+      // over a sonar ring, no combat staged at all.
       W.state = 'title';
       W.score = 0; W.hiScore = 41200; W.lives = 3; W.wave = 1;
       W.combo = 0; W.multiplier = 1; W.comboTimer = 0;
       W.spawnQueue = 0; W.kills = 0;
-      W.player.alive = false; // the renderer's hovering demo sub takes over
-      scatter('chaser', 6, 1); scatter('weaver', 6, 1); scatter('orbiter', 5, 1);
-      scatter('splitter', 4, 1); scatter('shooter', 4, 1);
-      gems(12); sparks(16);
+      W.player.alive = false; // the renderer's hovering hero sub takes over
+      gems(8);
     }
 
     if (n === 2) {
       // Wave 7 at full boil — every family on screen at once, wall to wall.
       W.score = 24850; W.hiScore = 41200; W.lives = 2; W.wave = 7;
       W.combo = 23; W.multiplier = 4; W.comboTimer = 1.9;
-      W.spawnQueue = 12; W.kills = 131;
+      W.spawnQueue = 12; W.kills = 131; W.pearls = 86; W.grazes = 17; W.timePlayed = 204; W.maxCombo = 41; W.shotsFired = 486; W.shotsHit = 351;
       Object.assign(W.player, { x: 618, y: 512, angle: -0.9, weapon: 4, shield: 1, bombs: 1, thrust: 1 });
       scatter('chaser', 11, 7); scatter('weaver', 10, 7); scatter('orbiter', 8, 7);
       scatter('splitter', 7, 7); scatter('shooter', 6, 7);
@@ -112,7 +111,7 @@ VP.Shots = {
       // Wave 8 boss fight: the Leviathan at 62% health, ring bursts in flight.
       W.score = 27180; W.hiScore = 41200; W.lives = 1; W.wave = 8;
       W.combo = 31; W.multiplier = 5; W.comboTimer = 2.4;
-      W.spawnQueue = 4; W.kills = 176;
+      W.spawnQueue = 4; W.kills = 176; W.pearls = 112; W.grazes = 23; W.timePlayed = 267; W.maxCombo = 58; W.shotsFired = 655; W.shotsHit = 489;
       Object.assign(W.player, { x: 664, y: 548, angle: -1.35, weapon: 5, shield: 1, bombs: 1, rapidTimer: 6, thrust: 1 });
       const boss = VP.Entities.boss(640, 238, 8);
       boss.hp = Math.floor(boss.maxHp * 0.62);
@@ -140,8 +139,8 @@ VP.Shots = {
       W.shotsFired = 748; W.shotsHit = 537; W.timePlayed = 432;
       W.player.weapon = 4;
       W.player.alive = false;
-      scatter('chaser', 5, 9); scatter('weaver', 4, 9); scatter('splitter', 3, 9); scatter('orbiter', 3, 9);
-      gems(8); sparks(18);
+      scatter('chaser', 7, 9); scatter('weaver', 6, 9); scatter('splitter', 4, 9); scatter('orbiter', 5, 9); scatter('shooter', 3, 9);
+      gems(12); sparks(24);
     }
   },
 };
