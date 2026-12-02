@@ -61,8 +61,8 @@ VP.Render = {
     for (const t of W.texts) this.floatText(ctx, t);
     ctx.restore();
 
-    this.hud(ctx, W, time);
-    if (W.boss) this.bossBar(ctx, W.boss);
+    if (W.state === 'playing' || W.state === 'waveclear' || W.state === 'shot') this.hud(ctx, W, time);
+    if (W.boss && W.state !== 'title' && W.state !== 'gameover') this.bossBar(ctx, W.boss);
     if (W.bannerTimer > 0 && (W.state === 'playing')) this.banner(ctx, W);
     if (W.state === 'title') this.title(ctx, W, time);
     if (W.state === 'gameover') this.gameOver(ctx, W, time);
@@ -299,7 +299,7 @@ VP.Render = {
   },
 
   titlePlayer(ctx, time) {
-    this.player(ctx, { x: RC.width / 2, y: 472 + Math.sin(time * 1.6) * 8, angle: -Math.PI / 2 + Math.sin(time * 0.8) * 0.16, thrust: 1, invuln: 0, shield: 1 }, time);
+    this.player(ctx, { x: RC.width / 2, y: 512 + Math.sin(time * 1.6) * 8, angle: -Math.PI / 2 + Math.sin(time * 0.8) * 0.16, thrust: 1, invuln: 0, shield: 1 }, time);
   },
 
   enemy(ctx, e, time) {
@@ -711,30 +711,30 @@ VP.Render = {
   // ---------------- Screens ----------------
   title(ctx, W, time) {
     ctx.fillStyle = 'rgba(2,16,24,0.44)';
-    ctx.fillRect(RA.x, RA.y, RA.w, RA.h);
+    ctx.fillRect(0, 0, RC.width, RC.height);
     ctx.save();
     ctx.shadowColor = '#46d8ff';
     ctx.shadowBlur = 30;
-    label(ctx, 'ABYSSPULSE', RC.width / 2, 218, F.title, '#eafcff', 'center');
+    label(ctx, 'ABYSSPULSE', RC.width / 2, 196, F.title, '#eafcff', 'center');
     ctx.shadowColor = '#2ee6c8';
-    label(ctx, 'ARENA', RC.width / 2, 302, F.title, '#c8fff2', 'center');
+    label(ctx, 'ARENA', RC.width / 2, 282, F.title, '#c8fff2', 'center');
     ctx.restore();
-    label(ctx, 'ONE SUB. SIXTY FATHOMS DOWN. EVERY KILL FEEDS THE CHAIN.', RC.width / 2, 362, F.hudMid, '#ffe94a', 'center');
-    label(ctx, 'Chain kills to raise the x9 multiplier - scoop pearls - graze venom for bonus - the Leviathan wakes every 4th wave', RC.width / 2, 420, F.hudSmall, COL.dim, 'center');
+    label(ctx, 'ONE SUB. SIXTY FATHOMS DOWN. EVERY KILL FEEDS THE CHAIN.', RC.width / 2, 348, F.hudMid, '#ffe94a', 'center');
+    label(ctx, 'Chain kills to raise the x9 multiplier - scoop pearls - graze venom for bonus - the Leviathan wakes every 4th wave', RC.width / 2, 408, F.hudSmall, COL.dim, 'center');
     // Enemy legend — the whole bestiary on the title screen.
     const legend = [
       ['chaser', 'ANGLER 100'], ['weaver', 'JELLY 150'], ['orbiter', 'URCHIN 175'],
       ['splitter', 'PUFFER 200'], ['shooter', 'VIPER 250'], ['boss', 'LEVIATHAN 5000'],
     ];
     legend.forEach(([kind, text], i) => {
-      const x = 218 + i * 148, y = 566;
+      const x = 270 + i * 148, y = 596;
       const fake = { kind, x, y, r: kind === 'splitter' ? 15 : 16, angle: time * 0.4, t: time * 2, flash: 0, hp: 9, maxHp: 9 };
       this.enemyAt(ctx, fake, time, x, y, kind === 'boss' ? 0.4 : 1);
-      label(ctx, text, x, y + 46, F.hudTiny, COL.text, 'center');
+      label(ctx, text, x, y + 48, F.hudTiny, COL.text, 'center');
     });
-    label(ctx, 'MOVE  WASD / ARROWS      AIM  MOUSE      FIRE  HOLD CLICK / SPACE      CHARGE  B      PAUSE  P', RC.width / 2, 652, F.hudSmall, COL.text, 'center');
+    label(ctx, 'MOVE  WASD / ARROWS      AIM  MOUSE      FIRE  HOLD CLICK / SPACE      CHARGE  B      PAUSE  P', RC.width / 2, 706, F.hudSmall, COL.text, 'center');
     const blink = Math.floor(time * 1.6) % 2 === 0;
-    if (blink) label(ctx, 'PRESS ENTER OR CLICK TO DIVE IN', RC.width / 2, 682, F.hudMid, '#7dffb0', 'center');
+    if (blink) label(ctx, 'PRESS ENTER OR CLICK TO DIVE IN', RC.width / 2, 742, F.hudMid, '#7dffb0', 'center');
   },
 
   enemyAt(ctx, e, time, x, y, scale) {
@@ -749,20 +749,20 @@ VP.Render = {
 
   gameOver(ctx, W, time) {
     ctx.fillStyle = 'rgba(4,10,18,0.74)';
-    ctx.fillRect(RA.x, RA.y, RA.w, RA.h);
+    ctx.fillRect(0, 0, RC.width, RC.height);
     ctx.save();
     ctx.shadowColor = '#ff4757';
     ctx.shadowBlur = 26;
-    label(ctx, 'GAME OVER', RC.width / 2, 222, F.gameOver, '#ffe9ec', 'center');
+    label(ctx, 'GAME OVER', RC.width / 2, 216, F.gameOver, '#ffe9ec', 'center');
     ctx.restore();
-    label(ctx, 'THE ABYSS CLAIMS ANOTHER', RC.width / 2, 272, F.hudMid, COL.dim, 'center');
-    label(ctx, 'FINAL SCORE', RC.width / 2, 308, F.scoreLabel, COL.dim, 'center');
+    label(ctx, 'THE ABYSS CLAIMS ANOTHER', RC.width / 2, 268, F.hudMid, COL.dim, 'center');
+    label(ctx, 'FINAL SCORE', RC.width / 2, 312, F.scoreLabel, COL.dim, 'center');
     ctx.save();
     ctx.shadowColor = 'rgba(70,216,255,0.7)';
     ctx.shadowBlur = 18;
-    label(ctx, pad(W.score, 6), RC.width / 2, 350, F.score, '#ffffff', 'center');
+    label(ctx, pad(W.score, 6), RC.width / 2, 356, F.score, '#ffffff', 'center');
     ctx.restore();
-    if (W.score >= W.hiScore && W.score > 0) label(ctx, 'NEW HIGH SCORE!', RC.width / 2, 390, F.hudMid, '#ffe94a', 'center');
+    if (W.score >= W.hiScore && W.score > 0) label(ctx, 'NEW HIGH SCORE!', RC.width / 2, 398, F.hudMid, '#ffe94a', 'center');
     // Stats grid — proof of depth at a glance.
     const acc = W.shotsFired > 0 ? Math.round((W.shotsHit / W.shotsFired) * 100) : 0;
     const stats = [
@@ -772,7 +772,7 @@ VP.Render = {
     ];
     stats.forEach(([k, v], i) => {
       const col = i % 3, row = Math.floor(i / 3);
-      const x = 300 + col * 240, y = 452 + row * 74;
+      const x = 400 + col * 240, y = 478 + row * 78;
       ctx.fillStyle = 'rgba(6,30,42,0.92)';
       rr(ctx, x - 104, y - 28, 208, 58, 10); ctx.fill();
       ctx.strokeStyle = COL.panelEdge;
@@ -781,6 +781,6 @@ VP.Render = {
       label(ctx, v, x, y + 15, F.hudMid, '#ffffff', 'center');
     });
     const blink = Math.floor(time * 1.6) % 2 === 0;
-    if (blink) label(ctx, 'PRESS R OR CLICK — INSERT COIN TO DIVE AGAIN', RC.width / 2, 644, F.hudMid, '#7dffb0', 'center');
+    if (blink) label(ctx, 'PRESS R OR CLICK — INSERT COIN TO DIVE AGAIN', RC.width / 2, 692, F.hudMid, '#7dffb0', 'center');
   },
 };
