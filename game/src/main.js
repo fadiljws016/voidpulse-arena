@@ -35,10 +35,11 @@ window.VP = window.VP || {};
       let start = VP.Input.consume('Enter');
       if (VP.Input.mouse.clicked) {
         const y = VP.Input.mouse.y;
-        if (y >= 556 && y < 592) W.menuShip = (W.menuShip + 1) % W.ships.length;
-        else if (y >= 618 && y < 650) W.menuWeapon = (W.menuWeapon + 1) % W.weapons.length;
-        else if (y >= 652 && y < 684) W.menuDiff = (W.menuDiff + 1) % W.diffs.length;
-        else if (y >= 690 && y < 720) start = true;
+        const mx = VP.Input.mouse.x;
+        if (y >= 544 && y < 608 && mx >= 430 && mx < 850) W.menuShip = Math.min(2, Math.floor((mx - 430) / 144));
+        else if (y >= 646 && y < 674) W.menuWeapon = (W.menuWeapon + 1) % W.weapons.length;
+        else if (y >= 676 && y < 700) W.menuDiff = (W.menuDiff + 1) % W.diffs.length;
+        else if (y >= 702 && y < 736 && mx >= 545 && mx < 735) start = true;
         VP.Input.mouse.clicked = false;
       }
       if (start) { VP.Audio.ensure(); W.startGame(); }

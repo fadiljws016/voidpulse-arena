@@ -991,18 +991,54 @@ VP.Render = {
     }
     ctx.restore();
     label(ctx, 'HI-SCORE  ' + pad(W.hiScore, 6), RC.width / 2, 336, F.hudSmall, '#ffe94a', 'center');
+    // The menu block: one panel, a precise grid, ships you can see.
     const ship = W.ships[W.menuShip], weap = W.weapons[W.menuWeapon], diff = W.diffs[W.menuDiff];
-    const row = (name, value, y, color) => {
-      label(ctx, name, 548, y, F.hudSmall, COL.dim, 'right');
-      label(ctx, '<  ' + value + '  >', RC.width / 2 + 36, y + 2, F.hudMid, color, 'center');
-    };
-    row('SHIP', ship.name, 574, ship.tint || '#ffffff');
-    label(ctx, 'SPEED ' + '▮'.repeat(ship.spd) + '▯'.repeat(5 - ship.spd) + '    LIVES ' + ship.lives + '    SHIELD ' + ship.shield, RC.width / 2, 602, F.hudTiny, COL.dim, 'center');
-    row('WEAPON', weap.name, 634, '#8ae6ff');
-    row('DIFFICULTY', diff.name, 668, diff.name === 'ABYSS' ? '#ff6b81' : '#ffffff');
+    ctx.save();
+    ctx.fillStyle = 'rgba(3,18,28,0.80)';
+    rr(ctx, 392, 532, 496, 210, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,216,255,0.45)';
+    ctx.lineWidth = 1.5;
+    rr(ctx, 392, 532, 496, 210, 10); ctx.stroke();
+    label(ctx, 'SHIP', 416, 560, F.hudSmall, COL.dim, 'left');
+    W.ships.forEach((s2, i) => {
+      const sx = 430 + i * 144, cx2 = sx + 66;
+      const sel = i === W.menuShip;
+      ctx.fillStyle = sel ? 'rgba(125,255,176,0.10)' : 'rgba(255,255,255,0.03)';
+      rr(ctx, sx, 544, 132, 64, 8); ctx.fill();
+      ctx.strokeStyle = sel ? '#7dffb0' : 'rgba(70,216,255,0.25)';
+      ctx.lineWidth = sel ? 2 : 1;
+      rr(ctx, sx, 544, 132, 64, 8); ctx.stroke();
+      ctx.save();
+      ctx.translate(cx2, 570); ctx.scale(0.8, 0.8); ctx.translate(-cx2, -570);
+      this.player(ctx, { x: cx2, y: 570, angle: -0.5, thrust: 0.6, invuln: 0, shield: s2.shield, tint: s2.tint }, time);
+      ctx.restore();
+      label(ctx, s2.name, cx2, 600, F.hudTiny, sel ? '#ffffff' : COL.dim, 'center');
+    });
+    label(ctx, 'SPEED', 548, 632, F.hudTiny, COL.dim, 'right');
+    for (let i = 0; i < 5; i++) {
+      ctx.fillStyle = i < ship.spd ? '#7dffb0' : 'rgba(255,255,255,0.14)';
+      rr(ctx, 562 + i * 20, 624, 15, 7, 2); ctx.fill();
+    }
+    label(ctx, 'LIVES ' + ship.lives + ' · SHIELD ' + ship.shield, 678, 632, F.hudTiny, COL.text, 'left');
+    label(ctx, 'WEAPON', 548, 664, F.hudSmall, COL.dim, 'right');
+    ctx.strokeStyle = '#8ae6ff';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    if (W.menuWeapon === 0) { ctx.beginPath(); ctx.moveTo(566, 658); ctx.lineTo(612, 658); ctx.stroke(); }
+    else if (W.menuWeapon === 1) { ctx.beginPath(); ctx.moveTo(566, 653); ctx.lineTo(612, 653); ctx.moveTo(566, 663); ctx.lineTo(612, 663); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(566, 658); ctx.lineTo(612, 649); ctx.moveTo(566, 658); ctx.lineTo(614, 658); ctx.moveTo(566, 658); ctx.lineTo(612, 667); ctx.stroke(); }
+    label(ctx, '<  ' + weap.name + '  >', 636, 666, F.hudMid, '#8ae6ff', 'left');
+    label(ctx, 'DIFFICULTY', 548, 694, F.hudSmall, COL.dim, 'right');
+    label(ctx, '<  ' + diff.name + '  >', 636, 696, F.hudMid, diff.name === 'ABYSS' ? '#ff6b81' : '#ffffff', 'left');
     const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
-    if (blink) label(ctx, 'DIVE IN', RC.width / 2, 706, F.hudMid, '#7dffb0', 'center');
-    label(ctx, 'ARROWS / 1-2-3 CHOOSE — ENTER DIVE IN — WASD MOVE — MOUSE AIM — SPACE FIRE — B CHARGE — P PAUSE', RC.width / 2, 748, F.hudTiny, COL.dim, 'center');
+    ctx.fillStyle = blink ? 'rgba(125,255,176,0.20)' : 'rgba(125,255,176,0.06)';
+    rr(ctx, 545, 706, 190, 30, 8); ctx.fill();
+    ctx.strokeStyle = '#7dffb0';
+    ctx.lineWidth = 1.5;
+    rr(ctx, 545, 706, 190, 30, 8); ctx.stroke();
+    if (blink) label(ctx, 'DIVE IN', RC.width / 2, 728, F.hudMid, '#7dffb0', 'center');
+    ctx.restore();
+    label(ctx, 'ARROWS / 1-2-3 CHOOSE — ENTER DIVE IN — WASD MOVE — MOUSE AIM — SPACE FIRE — B CHARGE — P PAUSE', RC.width / 2, 764, F.hudTiny, COL.dim, 'center');
     this.titlePanels(ctx, W, time);
   },
 
