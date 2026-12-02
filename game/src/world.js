@@ -100,6 +100,10 @@ VP.World = {
     this.kills++;
     this.combo++;
     this.comboTimer = C.combo.windowSeconds;
+    if (this.combo === 15) this.addText(C.width / 2, 330, 'FEEDING FRENZY!', '#ff9df5', 34);
+    if (this.combo === 30) this.addText(C.width / 2, 330, 'APEX PREDATOR!', '#ff9df5', 34);
+    if (this.combo === 50) this.addText(C.width / 2, 330, 'TERROR OF THE DEEP!', '#ff9df5', 36);
+    if (this.combo === 75) this.addText(C.width / 2, 330, "LEVIATHAN'S BANE!", '#ffe94a', 38);
     this.multiplier = Math.min(C.combo.maxMultiplier, 1 + Math.floor(this.combo / C.combo.killsPerMultiplier));
     if (this.combo > this.maxCombo) this.maxCombo = this.combo;
     this.addScore(e.score, e.x, e.y - e.r - 6, true);
@@ -189,13 +193,14 @@ VP.World = {
     }
     this.enemyBullets = [];
     this.burst(p.x, p.y, '#ffffff', 60, 520, 0.7, 4);
-    this.addText(p.x, p.y - 44, 'PULSE BOMB', '#ffffff', 26);
+    this.addText(p.x, p.y - 44, 'DEPTH CHARGE', '#ffffff', 26);
   },
 
   update(dt) {
     if (this.state === 'shot') { this.shotTick += dt; this.updateParticles(dt); return; }
     if (this.state !== 'playing' && this.state !== 'waveclear') { this.updateParticles(dt); return; }
     this.timePlayed += dt;
+    if (this.score > this.hiScore) this.hiScore = this.score;
     const p = this.player;
     if (this.bannerTimer > 0) this.bannerTimer -= dt;
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 34);
@@ -329,7 +334,7 @@ VP.World = {
         if (pk.kind === 'rapid') { p.rapidTimer = 9; this.addText(p.x, p.y - 32, 'RAPID FIRE 9s', '#ffe94a', 21); }
         if (pk.kind === 'spread') { p.weapon = Math.min(5, p.weapon + 1); this.addText(p.x, p.y - 32, 'WEAPON LV ' + p.weapon, '#ffe94a', 21); }
         if (pk.kind === 'shield') { p.shield = Math.min(2, p.shield + 1); this.addText(p.x, p.y - 32, 'SHIELD +' + p.shield, '#7db8ff', 21); }
-        if (pk.kind === 'bomb') { p.bombs = Math.min(3, p.bombs + 1); this.addText(p.x, p.y - 32, '+1 PULSE BOMB', '#ffffff', 21); }
+        if (pk.kind === 'bomb') { p.bombs = Math.min(3, p.bombs + 1); this.addText(p.x, p.y - 32, '+1 DEPTH CHARGE', '#ffffff', 21); }
         if (pk.kind === 'life') { this.lives = Math.min(5, this.lives + 1); this.addText(p.x, p.y - 32, '+1 LIFE', '#7dffb0', 21); }
         this.burst(pk.x, pk.y, '#ffffff', 14, 200, 0.4, 3);
       }

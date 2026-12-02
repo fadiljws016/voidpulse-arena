@@ -10,6 +10,16 @@ The scoring system pays for risk: chain kills inside the combo window to climb f
 
 Controls: move with WASD or arrow keys, aim with the mouse, hold click or SPACE to fire, B for a depth charge, P to pause, ENTER to dive in.
 
+## Screenshots
+
+![Title screen — the bestiary and its bounties](screenshots/1-title.jpg)
+
+![Wave 7 — the reef at full boil](screenshots/2-action.jpg)
+
+![Wave 8 — the Leviathan boss fight](screenshots/3-boss.jpg)
+
+![Game over — the full run report](screenshots/4-gameover.jpg)
+
 ## Run it
 
 ```sh

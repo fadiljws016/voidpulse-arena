@@ -118,7 +118,7 @@ VP.Shots = {
       boss.hp = Math.floor(boss.maxHp * 0.62);
       W.boss = boss;
       W.enemies.push(boss);
-      scatter('chaser', 6, 8, 240, 400); scatter('orbiter', 5, 8, 200, 380);
+      scatter('chaser', 6, 8, 310, 420); scatter('orbiter', 5, 8, 200, 380);
       scatter('weaver', 5, 8, 260, 420); scatter('splitter', 3, 8, 240, 380);
       // The boss's radial ring, frozen mid-expansion, plus aimed bolts.
       for (let i = 0; i < 22; i++) {

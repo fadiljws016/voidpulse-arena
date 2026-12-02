@@ -710,7 +710,7 @@ VP.Render = {
 
   // ---------------- Screens ----------------
   title(ctx, W, time) {
-    ctx.fillStyle = 'rgba(2,16,24,0.52)';
+    ctx.fillStyle = 'rgba(2,16,24,0.44)';
     ctx.fillRect(RA.x, RA.y, RA.w, RA.h);
     ctx.save();
     ctx.shadowColor = '#46d8ff';
