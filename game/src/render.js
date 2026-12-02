@@ -966,6 +966,12 @@ VP.Render = {
     // ring, then the menu itself — dive in, hi-score, controls.
     ctx.fillStyle = 'rgba(2,13,21,0.42)';
     ctx.fillRect(0, 0, RC.width, RC.height);
+    // The Leviathan watches from behind the masthead — barely there.
+    ctx.save();
+    ctx.globalAlpha = 0.07;
+    ctx.translate(RC.width / 2, 196); ctx.scale(2.7, 2.7); ctx.translate(-RC.width / 2, -196);
+    this.enemy(ctx, { kind: 'boss', x: RC.width / 2, y: 196, r: 41, angle: 0.5, t: 0, flash: 0 }, time);
+    ctx.restore();
     ctx.save();
     ctx.shadowColor = '#46d8ff';
     ctx.shadowBlur = 30;
@@ -997,6 +1003,7 @@ VP.Render = {
     const blink = W.shotMode ? true : Math.floor(time * 1.6) % 2 === 0;
     if (blink) label(ctx, 'DIVE IN', RC.width / 2, 706, F.hudMid, '#7dffb0', 'center');
     label(ctx, 'ARROWS / 1-2-3 CHOOSE — ENTER DIVE IN — WASD MOVE — MOUSE AIM — SPACE FIRE — B CHARGE — P PAUSE', RC.width / 2, 748, F.hudTiny, COL.dim, 'center');
+    this.titlePanels(ctx, W, time);
   },
 
   enemyAt(ctx, e, time, x, y, scale) {
@@ -1006,6 +1013,78 @@ VP.Render = {
     ctx.translate(-x, -y);
     const copy = Object.assign({}, e, { x, y });
     this.enemy(ctx, copy, time);
+    ctx.restore();
+  },
+
+  titlePanels(ctx, W, time) {
+    // A menu is a wall of panels, not an empty sea: bestiary card stacks
+    // flank the hero, how-to and records panels anchor the lower corners,
+    // sonar ornaments pin the corners, and a double frame closes the screen.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(70,216,255,0.28)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(10, 10, RC.width - 20, RC.height - 20);
+    ctx.strokeStyle = 'rgba(70,216,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(18, 18, RC.width - 36, RC.height - 36);
+    ctx.strokeStyle = 'rgba(70,216,255,0.65)';
+    ctx.lineWidth = 3;
+    for (const [bx, by, sx, sy] of [[10, 10, 1, 1], [RC.width - 10, 10, -1, 1], [10, RC.height - 10, 1, -1], [RC.width - 10, RC.height - 10, -1, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(bx + 36 * sx, by); ctx.lineTo(bx, by); ctx.lineTo(bx, by + 36 * sy);
+      ctx.stroke();
+    }
+    for (const [ox, oy] of [[46, 46], [RC.width - 46, 46], [46, RC.height - 46], [RC.width - 46, RC.height - 46]]) {
+      ctx.strokeStyle = 'rgba(255,217,106,0.75)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ox, oy, 15, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffd76a';
+      ctx.beginPath(); ctx.arc(ox, oy, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,217,106,0.35)';
+      ctx.beginPath(); ctx.arc(ox, oy, 22, -0.6, 0.9); ctx.stroke();
+    }
+    const card = (x, y, kind, name, pts) => {
+      ctx.fillStyle = 'rgba(3,18,28,0.68)';
+      rr(ctx, x, y, 196, 66, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,216,255,0.35)';
+      ctx.lineWidth = 1;
+      rr(ctx, x, y, 196, 66, 8); ctx.stroke();
+      if (kind === 'boss') {
+        // The boss drawing is fixed-size; shrink it into its card.
+        ctx.save();
+        ctx.translate(x + 32, y + 33); ctx.scale(0.34, 0.34); ctx.translate(-(x + 32), -(y + 33));
+        this.enemy(ctx, { kind, x: x + 32, y: y + 33, r: 15, angle: -0.4, t: 0, flash: 0 }, time);
+        ctx.restore();
+      } else {
+        this.enemy(ctx, { kind, x: x + 32, y: y + 33, r: 12, angle: -0.4, t: 0, flash: 0 }, time);
+      }
+      label(ctx, name, x + 56, y + 28, F.hudSmall, COL.text, 'left');
+      label(ctx, pts + ' PTS', x + 56, y + 50, F.hudTiny, COL.dim, 'left');
+    };
+    card(48, 300, 'chaser', 'ANGLER', 100);
+    card(48, 378, 'weaver', 'JELLY', 150);
+    card(48, 456, 'orbiter', 'URCHIN', 120);
+    card(RC.width - 244, 300, 'splitter', 'PUFFER', 200);
+    card(RC.width - 244, 378, 'shooter', 'VIPER', 250);
+    card(RC.width - 244, 456, 'boss', 'LEVIATHAN', 2000);
+    const panel = (x, title, color) => {
+      ctx.fillStyle = 'rgba(3,18,28,0.68)';
+      rr(ctx, x, 544, 196, 162, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,216,255,0.35)';
+      rr(ctx, x, 544, 196, 162, 8); ctx.stroke();
+      label(ctx, title, x + 14, 572, F.hudSmall, color, 'left');
+      ctx.fillStyle = 'rgba(70,216,255,0.3)';
+      ctx.fillRect(x + 14, 584, 168, 1);
+    };
+    panel(48, 'HOW TO DIVE', '#8ae6ff');
+    const how = ['WASD · MOVE', 'MOUSE · AIM', 'SPACE · FIRE', 'B · CHARGE', 'P · PAUSE'];
+    how.forEach((t, i) => label(ctx, t, 62, 612 + i * 21, F.hudTiny, COL.text, 'left'));
+    panel(RC.width - 244, 'RECORDS', '#ffe94a');
+    const rec = [['HI-SCORE', pad(W.hiScore, 6)], ['BEST CHAIN', String(W.maxCombo || 0)], ['DEEPEST', 'WAVE ' + (W.wave || 1)]];
+    rec.forEach(([k, v], i) => {
+      label(ctx, k, RC.width - 230, 622 + i * 30, F.hudTiny, COL.dim, 'left');
+      label(ctx, v, RC.width - 62, 622 + i * 30, F.hudSmall, '#ffffff', 'right');
+    });
     ctx.restore();
   },
 

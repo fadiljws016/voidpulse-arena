@@ -78,7 +78,7 @@ VP.Shots = {
       W.combo = 0; W.multiplier = 1; W.comboTimer = 0;
       W.spawnQueue = 0; W.kills = 0;
       W.player.alive = false; // the renderer's hovering hero sub takes over
-      W.menuShip = 1; W.menuWeapon = 0; W.menuDiff = 1;
+      W.menuShip = 1; W.menuWeapon = 0; W.menuDiff = 1; W.maxCombo = 52; W.wave = 10;
       gems(30);
     }
 
